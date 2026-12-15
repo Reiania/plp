@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes QR à imprimer</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:#eef1f4; color:#16262e; line-height:1.5}
+  .tools{max-width:760px; margin:0 auto; padding:24px 20px 8px}
+  .tools h1{font-size:22px; margin:0 0 6px}
+  .tools p{margin:0 0 14px; color:#4a5a63}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  label{display:block; font-size:13px; font-weight:600; color:#33434c}
+  label.wide{grid-column:1 / -1}
+  label small{font-weight:400; color:#6a7a83}
+  input{display:block; width:100%; height:44px; margin-top:4px; border-radius:12px; border:1.5px solid #c3ccd3; padding:0 14px; font:inherit; font-size:16px}
+  .note{background:#e3f4ef; border-left:3px solid #3cae9b; border-radius:8px; padding:10px 14px; margin:16px 0 0; color:#1d4a41; font-size:14px}
+  .bar{display:flex; align-items:center; gap:14px; margin-top:16px}
+  button{height:46px; padding:0 26px; border-radius:999px; border:0; background:#12384a; color:#fff; font:inherit; font-weight:600; cursor:pointer}
+  button:disabled{opacity:.4; cursor:default}
+  .err{color:#b3365a}
+  .sheet{max-width:760px; margin:0 auto; padding:16px 20px 40px; display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  .card{background:linear-gradient(170deg,#0c2533,#081b27); color:#f4f2ee; border-radius:22px; padding:24px 20px; text-align:center;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid}
+  .card small{display:inline-block; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#ecc98a; border:1px solid rgba(236,201,138,.45); border-radius:999px; padding:4px 12px}
+  .card h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; font-weight:400; font-size:26px; line-height:1.2; margin:14px 0 6px}
+  .card p{margin:0 0 16px; color:rgba(244,242,238,.78); font-size:15px}
+  .code{width:210px; margin:0 auto; background:#fff; border-radius:16px; padding:6px}
+  .code svg{display:block; width:100%; height:auto}
+  .empty{grid-column:1 / -1; text-align:center; color:#6a7a83; padding:40px 0}
+  @media (max-width:640px){ .sheet,.grid{grid-template-columns:1fr} }
+  @media print{ body{background:#fff} .tools{display:none} .sheet{padding:0; gap:10mm} @page{margin:14mm} }
+</style>
+</head>
+<body>
+<div class="tools">
+  <h1>Cartes QR à imprimer</h1>
+  <p>Cette page reste sur ton ordinateur : elle n’est pas mise en ligne. Renseigne l’adresse du jeu, puis les prénoms.</p>
+  <div class="grid">
+    <label class="wide">Adresse du jeu en ligne <small>(par exemple https://mon-pseudo.github.io/noel/)</small><input id="url" type="url" placeholder="https://…" autocomplete="off"></label>
+    <label>Prénom de la personne qui reçoit le cadeau<input id="p" maxlength="30" autocomplete="off"></label>
+    <label>Petit nom sur le billet <small>(« Joyeux Noël, … ! »)</small><input id="a" maxlength="30" autocomplete="off"></label>
+    <label>Prénom de la silhouette de l’épreuve 2<input id="d" maxlength="30" autocomplete="off"></label>
+    <label>Sa taille en centimètres<input id="t" type="number" min="120" max="230" placeholder="180"></label>
+    <label class="wide">Signature du billet <small>(facultatif, sinon « Avec tout notre amour ♥ »)</small><input id="s" maxlength="40" autocomplete="off"></label>
+  </div>
+  <div class="note">Les prénoms sont écrits dans le QR code, après le signe # de l’adresse. Cette partie n’est jamais envoyée sur internet : le téléphone la garde pour lui, et le jeu en ligne ne contient aucun nom.</div>
+  <div class="bar"><button id="print" disabled>Imprimer les cartes</button><span class="err" id="err"></span></div>
+</div>
+<div class="sheet" id="sheet"><div class="empty">Les deux cartes apparaîtront ici.</div></div>
+<script>
+/* Générateur de QR code autonome (mode octets, correction M, versions 1 à 6 : jusqu’à 106 caractères). */
+const QR = (() => {
+  // par version : [octets de correction par bloc, nombre de blocs, octets de données par bloc]
+  const SPEC = [null, [10,1,16], [16,1,28], [26,1,44], [18,2,32], [24,2,43], [16,4,27]];
+  const mul = (x, y) => { let z = 0; for(let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+  const divisor = deg => {
+    const res = new Array(deg).fill(0); res[deg - 1] = 1; let root = 1;
+    for(let i = 0; i < deg; i++){ for(let j = 0; j < deg; j++){ res[j] = mul(res[j], root); if(j + 1 < deg) res[j] ^= res[j + 1]; } root = mul(root, 2); }
+    return res;
+  };
+  const remainder = (data, div) => {
+    const res = div.map(() => 0);
+    for(const b of data){ const f = b ^ res.shift(); res.push(0); div.forEach((c, i) => res[i] ^= mul(c, f)); }
+    return res;
+  };
+  const codewords = text => {
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 1; while(v <= 6 && bytes.length > SPEC[v][1] * SPEC[v][2] - 2) v++;
+    if(v > 6) throw new Error('Texte trop long pour ce QR code');
+    const [ecLen, nBlocks, dataLen] = SPEC[v], total = nBlocks * dataLen;
+    const bits = [], push = (val, n) => { for(let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    push(4, 4); push(bytes.length, 8); bytes.forEach(b => push(b, 8));
+    push(0, Math.min(4, total * 8 - bits.length));
+    while(bits.length % 8) bits.push(0);
+    const data = []; for(let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for(let pad = 0xEC; data.length < total; pad ^= 0xEC ^ 0x11) data.push(pad);
+    const div = divisor(ecLen), blocks = [], ecs = [];
+    for(let b = 0; b < nBlocks; b++){ const d = data.slice(b * dataLen, (b + 1) * dataLen); blocks.push(d); ecs.push(remainder(d, div)); }
+    const out = [];
+    for(let i = 0; i < dataLen; i++) blocks.forEach(b => out.push(b[i]));
+    for(let i = 0; i < ecLen; i++) ecs.forEach(e => out.push(e[i]));
+    return { v, out };
+  };
+  const matrix = text => {
+    const { v, out } = codewords(text), n = 17 + 4 * v;
+    const m = Array.from({ length:n }, () => new Array(n).fill(false)), fn = Array.from({ length:n }, () => new Array(n).fill(false));
+    const set = (x, y, dark) => { m[y][x] = dark; fn[y][x] = true; };
+    for(let i = 0; i < n; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    for(const [cx, cy] of [[3,3], [n-4,3], [3,n-4]])
+      for(let dy = -4; dy <= 4; dy++) for(let dx = -4; dx <= 4; dx++){
+        const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+        if(x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4);
+      }
+    if(v >= 2) for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) set(n - 7 + dx, n - 7 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    // informations de format : correction M (00) et masque 0
+    let rem = 0; for(let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const fmt = (rem ^ 0x5412) & 0x7FFF, bit = i => ((fmt >>> i) & 1) === 1;
+    for(let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for(let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for(let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i));
+    for(let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i));
+    set(8, n - 8, true);
+    // données en zigzag, puis masque 0
+    let k = 0;
+    for(let right = n - 1; right >= 1; right -= 2){
+      if(right === 6) right = 5;
+      for(let vert = 0; vert < n; vert++) for(let j = 0; j < 2; j++){
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - vert : vert;
+        if(fn[y][x]) continue;
+        const dark = k < out.length * 8 && ((out[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++;
+        m[y][x] = dark !== ((x + y) % 2 === 0);
+      }
+    }
+    return m;
+  };
+  // dessin SVG, avec la marge blanche réglementaire de 4 modules
+  const svg = (text, color) => {
+    const m = matrix(text), n = m.length, q = 4; let d = '';
+    m.forEach((row, y) => row.forEach((on, x) => { if(on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+    return `<svg class="qr" viewBox="0 0 ${n + 2*q} ${n + 2*q}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" rx="2" fill="#fff"/><path d="${d}" fill="${color || '#0d2632'}"/></svg>`;
+  };
+  return { matrix, svg, _test:{ divisor, remainder } };
+})();
+
+const $ = id => document.getElementById(id), sheet = $('sheet'), err = $('err'), btn = $('print');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// on n’encode que le strict nécessaire, pour garder un QR code peu dense
+const enc = s => s.replace(/[%&=#+\s]/g, c => encodeURIComponent(c));
+const card = (tag, title, text, url) => `<div class="card"><small>${tag}</small><h2>${title}</h2><p>${text}</p><div class="code">${QR.svg(url, '#0c2533')}</div></div>`;
+function render(){
+  let v = $('url').value.trim(); err.textContent = ''; btn.disabled = true;
+  if(!v){ sheet.innerHTML = '<div class="empty">Les deux cartes apparaîtront ici.</div>'; return; }
+  if(!/^https?:\/\//i.test(v)) v = 'https://' + v;
+  try {
+    const base = new URL(v); base.hash = ''; if(!/\.html?$/.test(base.pathname) && !base.pathname.endsWith('/')) base.pathname += '/';
+    const perso = ['p','a','d','t','s'].map(k => [k, $(k).value.trim()]).filter(([, val]) => val).map(([k, val]) => k + '=' + enc(val)).join('&');
+    const game = base.href + (perso ? '#' + perso : ''), guide = new URL('guide.html', base).href;
+    const name = $('p').value.trim();
+    sheet.innerHTML = card('Noël 2026', 'Joyeux Noël' + (name ? ', ' + esc(name) : ''), 'Scanne ce code avec ton téléphone : ton cadeau t’attend au bout de cinq épreuves.', game)
+                    + card('Épreuve 5 · Pour le guide', 'Le manuel du coffre', 'À scanner par le coéquipier, sur un autre téléphone, au moment de la dernière épreuve.', guide);
+    btn.disabled = false;
+  } catch(e){
+    sheet.innerHTML = '<div class="empty">Impossible de créer les cartes.</div>';
+    err.textContent = /trop long/.test(e.message) ? 'L’adresse et les textes sont trop longs pour le QR code : raccourcis la signature ou un prénom.' : 'Adresse non valide.';
+  }
+}
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', render));
+btn.onclick = () => window.print();
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c2533">
+<title>Manuel du coffre de Flocon</title>
+<style>
+  :root{ --night:#0f2a28; --pine:#17403c; --cream:#fbf4e6; --gold:#e2b65b; --ink:#22332f; --berry:#b9523f;
+    --serif: Georgia, "Times New Roman", serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:var(--sans); color:var(--cream); line-height:1.55;
+    background:radial-gradient(120% 80% at 50% 0%, #245a53 0%, var(--pine) 40%, var(--night) 100%) fixed; min-height:100dvh}
+  main{max-width:520px; margin:0 auto; padding:22px 18px 40px}
+  h1{font-family:var(--serif); font-weight:400; font-size:30px; line-height:1.15; margin:6px 0 8px; text-wrap:balance}
+  .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold)}
+  .lead{color:rgba(251,244,230,.8); margin:0 0 18px}
+  section{background:var(--cream); color:var(--ink); border-radius:18px; padding:16px 18px; margin-top:14px; box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  h2{font-family:var(--serif); font-weight:400; font-size:22px; margin:0 0 4px}
+  h2 small{display:block; font-family:var(--sans); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8a6a1e}
+  p{margin:8px 0}
+  ol{margin:8px 0 0; padding-left:22px}
+  li{margin-top:8px}
+  .ask{margin:8px 0; border-radius:10px; background:rgba(34,51,47,.07)}
+  .ask summary{cursor:pointer; padding:8px 12px; font-size:14px; color:#8a6a1e; font-weight:600}
+  .ask p{margin:0; padding:0 12px 10px; font-style:italic; color:#55645f}
+  .order{font-size:30px; letter-spacing:.12em; text-align:center; margin:10px 0 4px; line-height:1.5}
+  table{width:100%; border-collapse:collapse; margin-top:8px}
+  td{padding:7px 4px; border-top:1px solid rgba(34,51,47,.15)}
+  td:last-child{text-align:right; font-weight:600; white-space:nowrap}
+  .warn{background:rgba(185,82,63,.12); border-left:3px solid var(--berry); border-radius:8px; padding:8px 12px; margin-top:14px}
+
+  /* thème « verre doux », accordé à la page du jeu */
+  :root{ --cream:#f4f2ee; --gold:#ecc98a; --teal:#6bd6c2; --violet:#ae93ee; --rose:#f0a3cc; --line:rgba(255,255,255,.14);
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:"Inter","SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+  body{background:
+      radial-gradient(60% 38% at 8% 0%, rgba(107,214,194,.22), transparent 70%),
+      radial-gradient(55% 38% at 98% 10%, rgba(174,147,238,.22), transparent 70%),
+      linear-gradient(180deg,#0c2533 0%, #081b27 55%, #06131b 100%); background-attachment:fixed}
+  .eyebrow{display:inline-block; color:var(--gold); font-size:11px; font-weight:600; padding:5px 11px; border-radius:999px;
+    background:rgba(236,201,138,.12); border:1px solid rgba(236,201,138,.38); margin-bottom:10px}
+  .lead{color:rgba(244,242,238,.75)}
+  section{background:linear-gradient(160deg,rgba(255,255,255,.115),rgba(255,255,255,.035)); color:var(--cream); border:1px solid var(--line); border-radius:24px;
+    -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 20px 50px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.16)}
+  section:nth-of-type(1){--accent:var(--teal)} section:nth-of-type(2){--accent:#74aef5} section:nth-of-type(3){--accent:var(--violet)}
+  section:nth-of-type(4){--accent:var(--rose)} section:nth-of-type(5){--accent:var(--gold)}
+  h2{font-family:var(--sans); font-weight:600; font-size:21px; letter-spacing:-.01em}
+  h2 small{color:var(--accent); font-weight:600; margin-bottom:4px}
+  section strong{color:#fff}
+  td{border-top:1px solid var(--line)}
+  .ask{background:rgba(255,255,255,.06); border:1px solid var(--line)}
+  .ask summary{color:var(--accent)} .ask p{color:rgba(244,242,238,.8)}
+  .warn{background:rgba(240,163,204,.10); border-left:3px solid var(--rose); color:var(--cream)}
+  .order{display:flex; justify-content:space-between; gap:4px; letter-spacing:0; margin:12px 0 6px}
+  .order .ico{width:30px; height:30px; color:#fff; flex:none}
+  .order .art{width:32px; height:32px; flex:none; overflow:visible; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4f3e6"/><stop offset="1" stop-color="#3cae9b"/></linearGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#dfa448"/></linearGradient><linearGradient id="gRose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0e6"/><stop offset="1" stop-color="#df78ab"/></linearGradient><linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcdaff"/><stop offset="1" stop-color="#5589df"/></linearGradient><linearGradient id="gViolet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dccfff"/><stop offset="1" stop-color="#8c6cdc"/></linearGradient><linearGradient id="gSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d1f0"/></linearGradient><linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecc592"/><stop offset="1" stop-color="#b47e4a"/></linearGradient><linearGradient id="gFlame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="1" stop-color="#ff936a"/></linearGradient></defs></svg>
+<main>
+  <div class="eyebrow">Épreuve 5 · Pour le guide uniquement</div>
+  <h1>Manuel du coffre de Flocon</h1>
+  <p class="lead">Tu as le manuel, mais tu ne vois pas le coffre. Ton coéquipier voit le coffre, mais ne connaît pas les règles. Ne lui montre pas cet écran : posez-vous des questions et parlez-vous !</p>
+
+  <section>
+    <h2><small>Mécanisme 1</small>Les rubans</h2>
+    <details class="ask"><summary>Besoin d’aide pour savoir quoi demander ?</summary><p>Demande : « Quelles sont les couleurs des quatre rubans, de haut en bas ? »</p></details>
+    <p>Lis les règles dans l’ordre et arrête-toi à la première qui est vraie. Les rubans se comptent de haut en bas.</p>
+    <ol>
+      <li>S’il n’y a <strong>aucun ruban rouge</strong> : il faut couper le <strong>deuxième</strong> ruban.</li>
+      <li>Sinon, si le <strong>dernier ruban est doré</strong> : il faut couper le <strong>dernier</strong> ruban.</li>
+      <li>Sinon, s’il y a <strong>plus d’un ruban vert</strong> : il faut couper le <strong>premier ruban vert</strong>.</li>
+      <li>Sinon : il faut couper le <strong>premier</strong> ruban.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><small>Mécanisme 2</small>Le gros bouton</h2>
+    <details class="ask"><summary>Besoin d’aide pour savoir quoi demander ?</summary><p>Demande : « De quelle couleur est le bouton, et quel mot est écrit dessus ? »</p></details>
+    <p>Il faut appuyer le bon nombre de fois, puis toucher « Valider ».</p>
+    <table>
+      <tr><td>Le mot est « CHUT », quelle que soit la couleur</td><td>1 fois</td></tr>
+      <tr><td>Sinon, bouton rouge</td><td>2 fois</td></tr>
+      <tr><td>Sinon, bouton vert</td><td>3 fois</td></tr>
+      <tr><td>Sinon, bouton doré</td><td>4 fois</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><small>Mécanisme 3</small>Les quatre dessins</h2>
+    <details class="ask"><summary>Besoin d’aide pour savoir quoi demander ?</summary><p>Demande : « Quels sont les quatre dessins ? »</p></details>
+    <p>Il faut les toucher dans l’ordre où ils apparaissent dans cette liste, de gauche à droite. Les dessins absents du coffre sont simplement ignorés.</p>
+    <div class="order" role="img" aria-label="Bonhomme de neige, cloche, chaussette, étoile, renne, biscuit, sapin, bougie"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="32.5" r="11" fill="url(#gSnow)"/><circle cx="24" cy="17" r="7.6" fill="url(#gSnow)"/><rect x="18" y="4.5" width="12" height="7.5" rx="1.6" fill="#3b3470"/><rect x="14.8" y="10.4" width="18.4" height="2.8" rx="1.4" fill="#3b3470"/><rect x="18" y="8.2" width="12" height="2.2" fill="#f0a3cc"/><path d="M16.6 23c5 2.3 9.8 2.3 14.8 0" fill="none" stroke="url(#gRose)" stroke-width="3.6" stroke-linecap="round"/><path d="M29.2 24v6" stroke="url(#gRose)" stroke-width="3.4" stroke-linecap="round"/><circle cx="21.2" cy="16" r="1.15" fill="#2a2f4a"/><circle cx="26.8" cy="16" r="1.15" fill="#2a2f4a"/><path d="M24 18l5.2 1.4-5.2 1z" fill="#ffab5e"/><circle cx="24" cy="31" r="1.25" fill="#6b7196"/><circle cx="24" cy="36" r="1.25" fill="#6b7196"/></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="7.2" r="2.8" fill="none" stroke="url(#gGold)" stroke-width="2.4"/><path d="M24 10c-7 0-11.5 5.2-11.5 12.4V30l-3.3 4.6h29.6L35.5 30v-7.6C35.5 15.2 31 10 24 10z" fill="url(#gRose)" stroke="url(#gRose)" stroke-width="2" stroke-linejoin="round"/><path d="M17 21c.6-3.4 2.6-5.6 5.6-6.4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/><rect x="7.5" y="33.2" width="33" height="4.8" rx="2.4" fill="#ffe4f1"/><circle cx="24" cy="41.6" r="3.1" fill="url(#gGold)"/></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M17.5 8h13v16.5L21 35a7.2 7.2 0 01-10.6-9.8L17.5 18z" fill="url(#gRose)" stroke="url(#gRose)" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 17h12.4M19.6 21.6h10.8" stroke="#fff" stroke-opacity=".7" stroke-width="2.2"/><circle cx="14" cy="30.6" r="3.6" fill="#ffe4f1"/><rect x="15.5" y="4.5" width="17" height="8.5" rx="3.6" fill="url(#gSnow)"/></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.3 10.9 12 1.7-8.7 8.4 2.1 11.9L24 33.3l-10.7 5.6 2.1-11.9-8.7-8.4 12-1.7z" fill="url(#gGold)" stroke="url(#gGold)" stroke-width="3.4" stroke-linejoin="round"/><path d="M24 11.5l3.2 6.6 7.2 1" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="24" r="1.3" fill="#8a5a1e"/><circle cx="28.5" cy="24" r="1.3" fill="#8a5a1e"/><path d="M21 28.2c1.8 1.6 4.2 1.6 6 0" fill="none" stroke="#8a5a1e" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 16V8M17 12.5l-5.2-3M17 9l-3-5M31 16V8M31 12.5l5.2-3M31 9l3-5" fill="none" stroke="url(#gWood)" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="11.2" cy="21.5" rx="4.6" ry="2.8" transform="rotate(-25 11.2 21.5)" fill="#d9a56b"/><ellipse cx="36.8" cy="21.5" rx="4.6" ry="2.8" transform="rotate(25 36.8 21.5)" fill="#d9a56b"/><path d="M24 14c7 0 11 5 11 11.4 0 8-5 16.4-11 16.4S13 33.400 13 25.400C13 19 17 14 24 14z" fill="url(#gWood)"/><ellipse cx="24" cy="35.4" rx="6.2" ry="5" fill="#f8e3c6"/><ellipse cx="24" cy="33.2" rx="3.1" ry="2.4" fill="#e8588a"/><circle cx="23" cy="32.5" r=".8" fill="#fff" opacity=".8"/><circle cx="19.4" cy="25" r="1.6" fill="#2a2f4a"/><circle cx="28.600" cy="25" r="1.6" fill="#2a2f4a"/></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="url(#gWood)"/><path d="M11.5 19c1.600-4.200 4.600-7 8.800-8.200" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/><g fill="#6b4630"><circle cx="18" cy="20" r="2.300"/><circle cx="28" cy="15.500" r="2.100"/><circle cx="31.500" cy="25" r="2.400"/><circle cx="21" cy="29.500" r="2.200"/><circle cx="28" cy="33.500" r="1.900"/><circle cx="14.500" cy="27" r="1.600"/></g></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7l9 10.5h-4.5l8 9.5h-5l8.5 11h-32L16.5 27h-5l8-9.5H15z" fill="url(#gTeal)" stroke="url(#gTeal)" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 17.5l4-4.6M16 27l5-6M12.5 37l6-7.4" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"/><rect x="21" y="39" width="6" height="5" rx="1.3" fill="url(#gWood)"/><circle cx="27.5" cy="21.5" r="1.9" fill="#ffd27a"/><circle cx="20" cy="31" r="1.9" fill="#ff9ecb"/><circle cx="30" cy="33" r="1.9" fill="#fff"/><path d="M24 1.8l1.4 2.9 3.2.4-2.3 2.2.6 3.2L24 9l-2.9 1.5.6-3.2-2.3-2.2 3.2-.4z" fill="#ffe08a"/></svg><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="11.5" r="10" fill="#ffd27a" opacity=".22"/><path d="M24 2.500c4.600 5 5.100 9.600 0 12.700-5.100-3.100-4.600-7.700 0-12.700z" fill="url(#gFlame)"/><path d="M24 15.500V19.500" stroke="#3b3470" stroke-width="1.700" stroke-linecap="round"/><rect x="17" y="19" width="14" height="20.500" rx="3" fill="url(#gSnow)"/><path d="M17 23.500c2 0 2 4 4 4s2-3 4-3 2 2.500 3.500 2.500 1.500-3.500 2.500-3.500V22a3 3 0 00-3-3H20a3 3 0 00-3 3z" fill="#fff"/><rect x="12" y="38.500" width="24" height="5" rx="2.500" fill="url(#gTeal)"/></svg></div>
+    <p>Dans l’ordre : bonhomme de neige, cloche, chaussette, étoile, renne, biscuit, sapin, bougie.</p>
+  </section>
+
+  <section>
+    <h2><small>Mécanisme 4</small>Les lumières et le cadran</h2>
+    <details class="ask"><summary>Besoin d’aide pour savoir quoi demander ?</summary><p>Demande : « Combien de lumières sont allumées, et la première (à gauche) est-elle allumée ? »</p></details>
+    <p>Il faut régler le cadran sur le bon nombre avec − et +, puis toucher « Valider ».</p>
+    <table>
+      <tr><td>La première lumière est allumée</td><td>allumées × 2</td></tr>
+      <tr><td>La première lumière est éteinte</td><td>allumées + 3</td></tr>
+    </table>
+    <p>Exemple : trois lumières allumées, dont la première : le cadran doit afficher 6.</p>
+  </section>
+
+  <section>
+    <h2><small>Mécanisme 5</small>La plaque et les interrupteurs</h2>
+    <details class="ask"><summary>Besoin d’aide pour savoir quoi demander ?</summary><p>Demande : « Qu’est-il gravé sur la plaque dorée ? » Tu dois obtenir une lettre et un chiffre, par exemple « R-8 ».</p></details>
+    <p>Sous la plaque, il y a trois interrupteurs : celui de <strong>gauche</strong>, celui du <strong>milieu</strong> et celui de <strong>droite</strong>. Chacun peut être mis en haut ou en bas.</p>
+    <p><strong>Étape 1 : regarde le chiffre gravé sur la plaque.</strong></p>
+    <table>
+      <tr><td>Le chiffre de la plaque est <strong>pair</strong> (2, 4, 6, 8)</td><td>haut · bas · haut</td></tr>
+      <tr><td>Le chiffre de la plaque est <strong>impair</strong> (1, 3, 5, 7, 9)</td><td>bas · haut · bas</td></tr>
+    </table>
+    <p>Les trois positions se lisent dans l’ordre gauche, milieu, droite.</p>
+    <p><strong>Étape 2 : regarde la lettre gravée sur la plaque.</strong> Si c’est une <strong>voyelle</strong> (A, E ou U), inverse les trois interrupteurs : ceux qui devaient être en haut vont en bas, et inversement. Si c’est une consonne, ne change rien.</p>
+    <p>Exemple : plaque « E-4 ». Le chiffre 4 est pair : haut, bas, haut. La lettre E est une voyelle, donc on inverse : <strong>bas, haut, bas</strong>.</p>
+  </section>
+
+  <div class="warn">Au bout de <strong>trois erreurs</strong>, le coffre se reverrouille et change de combinaison : il faut alors tout redemander.</div>
+</main>
+</body>
+</html>

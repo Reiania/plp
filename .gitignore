@@ -1,0 +1,10 @@
+# Images de référence personnelles : jamais publiées
+ui exemple/
+
+# Réglages locaux de l'assistant
+.claude/settings.local.json
+
+# Fichiers système
+Thumbs.db
+desktop.ini
+.DS_Store
